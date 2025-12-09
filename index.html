@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Library</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="libraryTitle" class="editable-title" title="Double-click to rename">📚 My Personal Library</h1>
+            <div class="controls">
+                <button id="addItemBtn" class="btn btn-primary">+ Add Item</button>
+                <button id="addShelfBtn" class="btn btn-secondary">+ Add Shelf</button>
+                <button id="findRecordBtn" class="btn btn-secondary">🔍 Find Record</button>
+                <button id="customizeLibraryBtn" class="btn btn-secondary">🎨 Customize Library</button>
+                <button id="shareLibraryBtn" class="btn btn-secondary">🔗 Share Library</button>
+                <button id="infoBtn" class="btn btn-secondary" title="Learn about features">ℹ️ Info</button>
+            </div>
+        </header>
+
+        <div class="library-wrapper">
+            <div class="library" data-aisle-text="AISLE">
+                <!-- Shelves will be dynamically rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add New Item</h2>
+            <form id="itemForm">
+                <div class="form-group">
+                    <label for="itemTitle">Title:</label>
+                    <input type="text" id="itemTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemType">Type:</label>
+                    <select id="itemType" required>
+                        <option value="book">Book</option>
+                        <option value="website">Website and Article</option>
+                        <option value="game">Game</option>
+                        <option value="movie">Movie</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="itemShelf">Shelf:</label>
+                    <select id="itemShelf" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="itemColor">Color:</label>
+                    <input type="color" id="itemColor" value="#8B4513">
+                </div>
+                <div class="form-group">
+                    <label for="itemUrl">URL (Optional):</label>
+                    <input type="url" id="itemUrl" placeholder="https://example.com">
+                    <small style="color: #666; font-size: 12px;">Link to the item (book page, movie page, game store, etc.)</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Shelf Modal -->
+    <div id="shelfModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add New Shelf</h2>
+            <form id="shelfForm">
+                <div class="form-group">
+                    <label for="shelfName">Shelf Name:</label>
+                    <input type="text" id="shelfName" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Shelf</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customize Library Modal -->
+    <div id="libraryCustomizeModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Customize Library</h2>
+            <form id="libraryCustomizeForm">
+                <div class="form-group">
+                    <label for="libraryBackground">Library Floor Background:</label>
+                    <input type="color" id="libraryBackground" value="#667eea">
+                    <input type="color" id="libraryBackground2" value="#764ba2">
+                    <small style="color: #666; font-size: 12px;">Two colors for gradient</small>
+                </div>
+                <div class="form-group">
+                    <label>Default Shelf Colors:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label for="shelfBgColor" style="font-size: 12px;">Background:</label>
+                            <input type="color" id="shelfBgColor" value="#ffffff">
+                        </div>
+                        <div>
+                            <label for="shelfBorderColor" style="font-size: 12px;">Border:</label>
+                            <input type="color" id="shelfBorderColor" value="#cccccc">
+                        </div>
+                    </div>
+                </div>
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+                <h3 style="margin-bottom: 15px;">Aisle Settings</h3>
+                <div class="form-group">
+                    <label for="aisleText">Aisle Text:</label>
+                    <input type="text" id="aisleText" placeholder="AISLE" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="aisleColor1">Aisle Color 1:</label>
+                    <input type="color" id="aisleColor1" value="#8B7355">
+                </div>
+                <div class="form-group">
+                    <label for="aisleColor2">Aisle Color 2:</label>
+                    <input type="color" id="aisleColor2" value="#6B5B4A">
+                </div>
+                <button type="submit" class="btn btn-primary">Apply</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Find Record Modal -->
+    <div id="findRecordModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Find Record</h2>
+            <form id="findRecordForm">
+                <div class="form-group">
+                    <label for="searchQuery">Search for item:</label>
+                    <input type="text" id="searchQuery" placeholder="Enter item title..." autocomplete="off">
+                </div>
+                <div id="searchResults" style="max-height: 400px; overflow-y: auto; margin-top: 15px;"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close">&times;</span>
+            <h2>📚 Library Features Guide</h2>
+            <div style="max-height: 70vh; overflow-y: auto; padding-right: 10px;">
+                <div class="info-section">
+                    <h3>📖 Basic Features</h3>
+                    <ul>
+                        <li><strong>Add Items:</strong> Click "+ Add Item" to add books, movies, games, or websites</li>
+                        <li><strong>Organize:</strong> Drag items between shelves to organize your library</li>
+                        <li><strong>View Details:</strong> Double-click any item to see its details, cover image, and statistics</li>
+                        <li><strong>Custom Shelves:</strong> Create custom shelves with "+ Add Shelf"</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>⭐ Rating & Reviews</h3>
+                    <ul>
+                        <li><strong>Star Rating:</strong> Click stars (1-5) to rate items</li>
+                        <li><strong>Your Thoughts:</strong> Click "💭 Add Your Thoughts" to write reviews and notes</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>📊 Automatic Data Fetching</h3>
+                    <ul>
+                        <li><strong>Books:</strong> Automatically fetches cover images, author, publisher, year, and more from Google Books</li>
+                        <li><strong>Movies:</strong> Fetches data from online databases (add OMDB API key for best results)</li>
+                        <li><strong>Games:</strong> Fetches game information automatically</li>
+                        <li><strong>Manual Entry:</strong> Click "✏️ Edit Details" to add or edit information manually</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>📖 Reading & Game Tracking</h3>
+                    <ul>
+                        <li><strong>Books:</strong> Track reading progress with page numbers and time spent reading</li>
+                        <li><strong>Games:</strong> Track time spent playing games</li>
+                        <li><strong>Progress:</strong> See your reading/gaming progress and statistics</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>🎨 Customization</h3>
+                    <ul>
+                        <li><strong>Library Floor:</strong> Customize background colors</li>
+                        <li><strong>Shelves:</strong> Change shelf colors and borders</li>
+                        <li><strong>Aisle:</strong> Customize aisle text and colors</li>
+                        <li><strong>Library Name:</strong> Double-click the title to rename your library</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>🔍 Search & Navigation</h3>
+                    <ul>
+                        <li><strong>Find Record:</strong> Search for items by title and open them quickly</li>
+                        <li><strong>Scroll:</strong> Scroll through all shelves continuously</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>🔗 Sharing & Collaboration</h3>
+                    <ul>
+                        <li><strong>Export:</strong> Download your library as a JSON file to share or backup</li>
+                        <li><strong>Import:</strong> Import shared libraries or restore from backup</li>
+                        <li><strong>Collaborate:</strong> Share your Library ID to enable real-time collaborative editing</li>
+                        <li><strong>Sync:</strong> Changes sync automatically every 3 seconds when collaborating</li>
+                    </ul>
+                </div>
+                
+                <div class="info-section">
+                    <h3>💡 Tips</h3>
+                    <ul>
+                        <li>Double-click items to view full details</li>
+                        <li>Drag items between shelves to reorganize</li>
+                        <li>Change cover images by clicking the "🖼️ Change" button on covers</li>
+                        <li>All data is stored locally in your browser</li>
+                        <li>Use "Find Record" to quickly locate items in large libraries</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Library Modal -->
+    <div id="shareLibraryModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Share Library</h2>
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 16px; margin-bottom: 10px;">Export Library</h3>
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Export your library data to share with others or create a backup.</p>
+                <button id="exportLibraryBtn" class="btn btn-primary" style="width: 100%;">📥 Export Library Data</button>
+            </div>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+            <div>
+                <h3 style="font-size: 16px; margin-bottom: 10px;">Import Library</h3>
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Import library data from a shared file. This will merge with your current library.</p>
+                <input type="file" id="importLibraryFile" accept=".json" style="margin-bottom: 10px; width: 100%; padding: 8px;">
+                <button id="importLibraryBtn" class="btn btn-secondary" style="width: 100%;">📤 Import Library Data</button>
+            </div>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+            <div>
+                <h3 style="font-size: 16px; margin-bottom: 10px;">Collaborative Mode</h3>
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Share a library ID to enable collaborative editing. Changes sync automatically.</p>
+                <div class="form-group">
+                    <label for="libraryId">Library ID:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="libraryId" readonly style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: #f5f5f5;">
+                        <button id="copyLibraryIdBtn" class="btn btn-small">Copy</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="joinLibraryId">Join Library (enter Library ID):</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="joinLibraryId" placeholder="Enter Library ID to join" style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+                        <button id="joinLibraryBtn" class="btn btn-primary">Join</button>
+                    </div>
+                </div>
+                <div id="syncStatus" style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px; font-size: 12px; color: #666;">
+                    Sync: <span id="syncStatusText">Not connected</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Details Modal -->
+    <div id="itemDetailsModal" class="modal">
+        <div class="modal-content item-details-modal">
+            <span class="close">&times;</span>
+            <div class="item-details-container">
+                <div class="item-cover-section">
+                    <div style="position: relative; width: 100%;">
+                        <img id="itemCoverImage" src="" alt="Cover" class="item-cover-image">
+                        <button id="changeCoverBtn" class="btn btn-small" style="position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.9); border: 1px solid #ddd; font-size: 11px; padding: 4px 8px;" title="Change cover image">🖼️ Change</button>
+                    </div>
+                    <div id="itemLoading" class="loading-spinner">Loading...</div>
+                    <div id="coverNotFound" class="cover-not-found" style="display: none;">
+                        <p>Cover not found</p>
+                        <button id="selectCoverBtn" class="btn btn-small">Select Image/Emoji</button>
+                    </div>
+                    <button id="readingTrackerBtn" class="btn btn-primary" style="display: none; margin-top: 10px; width: 100%;">📖 Reading Tracker</button>
+                    <button id="gameTrackerBtn" class="btn btn-primary" style="display: none; margin-top: 10px; width: 100%;">🎮 Time Tracker</button>
+                </div>
+                    <div class="item-info-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h2 id="itemDetailsTitle" style="margin: 0;"></h2>
+                        <button id="manualEntryBtn" class="btn btn-small" style="font-size: 12px; padding: 6px 12px;" title="Add or edit details manually">✏️ Edit Details</button>
+                    </div>
+                    <div id="itemUrlSection" style="margin-bottom: 15px; display: none;">
+                        <a id="itemUrlLink" href="#" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 5px; color: #667eea; text-decoration: none; font-weight: 600; padding: 8px 12px; background: #f0f0f0; border-radius: 8px; transition: background 0.2s;">
+                            🔗 Open Link
+                        </a>
+                    </div>
+                    <div class="item-rating">
+                        <span>Your Rating: </span>
+                        <div class="star-rating" id="itemRating">
+                            <span class="star" data-rating="1">☆</span>
+                            <span class="star" data-rating="2">☆</span>
+                            <span class="star" data-rating="3">☆</span>
+                            <span class="star" data-rating="4">☆</span>
+                            <span class="star" data-rating="5">☆</span>
+                        </div>
+                    </div>
+                    <div class="item-review-section">
+                        <button id="toggleReviewBtn" class="btn btn-small" style="margin-bottom: 10px; font-size: 12px;">💭 Add Your Thoughts</button>
+                        <div id="reviewContainer" style="display: none;">
+                            <textarea id="itemReview" placeholder="Write your thoughts, review, or notes about this item..." rows="4" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; resize: vertical;"></textarea>
+                            <button id="saveReviewBtn" class="btn btn-small" style="margin-top: 8px;">Save Review</button>
+                        </div>
+                    </div>
+                    <div id="itemStatistics" class="item-statistics"></div>
+                    <div id="readingTracker" class="reading-tracker" style="display: none;">
+                        <h3>Reading Tracker</h3>
+                        <div class="tracker-controls">
+                            <div class="form-group">
+                                <label for="totalPages">Total Pages:</label>
+                                <input type="number" id="totalPages" min="1" placeholder="Enter total pages">
+                                <button type="button" id="setPagesBtn" class="btn btn-small">Set</button>
+                            </div>
+                            <div class="form-group">
+                                <label for="currentPage">Current Page:</label>
+                                <input type="number" id="currentPage" min="0" placeholder="Enter current page">
+                                <button type="button" id="updatePageBtn" class="btn btn-small">Update</button>
+                            </div>
+                            <div class="progress-info">
+                                <div id="pageProgress">Progress: 0 / 0 pages (0%)</div>
+                            </div>
+                            <div class="reading-session">
+                                <button id="startReadingBtn" class="btn btn-primary">Start Reading</button>
+                                <button id="stopReadingBtn" class="btn btn-secondary" style="display: none;">Stop Reading</button>
+                                <div id="readingTime">Time spent: 0 hours 0 minutes</div>
+                            </div>
+                            <button id="backToStatsBtn" class="btn btn-secondary" style="margin-top: 15px;">← Back to Statistics</button>
+                        </div>
+                    </div>
+                    <div id="gameTracker" class="reading-tracker" style="display: none;">
+                        <h3>Game Time Tracker</h3>
+                        <div class="tracker-controls">
+                            <div class="reading-session">
+                                <button id="startGameBtn" class="btn btn-primary">Start Playing</button>
+                                <button id="stopGameBtn" class="btn btn-secondary" style="display: none;">Stop Playing</button>
+                                <div id="gameTime">Time spent: 0 hours 0 minutes</div>
+                            </div>
+                            <button id="backToStatsBtnGame" class="btn btn-secondary" style="margin-top: 15px;">← Back to Statistics</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cover Selection Modal -->
+            <div id="coverSelectionModal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Select Cover</h2>
+                    <div class="cover-selection-options">
+                        <div class="form-group">
+                            <label>Option 1: Enter Image URL</label>
+                            <input type="url" id="coverImageUrl" placeholder="https://example.com/image.jpg">
+                            <button type="button" id="setImageUrlBtn" class="btn btn-small">Use This Image</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Option 2: Select Emoji</label>
+                            <input type="text" id="coverEmoji" placeholder="📚" maxlength="2">
+                            <button type="button" id="setEmojiBtn" class="btn btn-small">Use This Emoji</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Option 3: Upload Image</label>
+                            <input type="file" id="coverImageUpload" accept="image/*">
+                            <button type="button" id="setUploadedImageBtn" class="btn btn-small">Use Uploaded Image</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

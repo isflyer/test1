@@ -1,0 +1,876 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--library-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+    min-height: 100vh;
+    padding: 20px;
+    transition: background 0.3s ease;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+header {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    color: #333;
+    font-size: 2.5em;
+    font-weight: 700;
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary {
+    background: #4CAF50;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.library-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.library {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    grid-auto-rows: auto;
+    gap: 30px;
+    position: relative;
+}
+
+/* Aisle element that spans all rows */
+.aisle-element {
+    grid-column: 2;
+    background: var(--aisle-color, linear-gradient(135deg, #8B7355 0%, #6B5B4A 100%));
+    border-radius: 10px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 20px;
+    font-weight: 700;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 5px;
+    z-index: 0;
+    align-self: stretch;
+}
+
+.library-section {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 30px;
+}
+
+.aisle {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    background: linear-gradient(135deg, #8B7355 0%, #6B5B4A 100%);
+    border-radius: 10px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 24px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+}
+
+/* Removed navigation arrows - using continuous scrolling instead */
+
+.nav-arrow:hover {
+    background: white;
+    transform: scale(1.1);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.nav-arrow:active {
+    transform: scale(0.95);
+}
+
+.shelf {
+    background: var(--shelf-bg, rgba(255, 255, 255, 0.95));
+    border: 2px solid var(--shelf-border, rgba(204, 204, 204, 0.3));
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+.editable-title {
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.2s ease;
+}
+
+.editable-title:hover {
+    opacity: 0.7;
+}
+
+.editable-title input {
+    background: transparent;
+    border: 2px solid #667eea;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 2.5em;
+    font-weight: 700;
+    color: #333;
+    width: 100%;
+    max-width: 600px;
+}
+
+.shelf[data-shelf="hated"]::before {
+    content: '🔥';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    z-index: 10;
+    animation: flicker 2s infinite;
+}
+
+.shelf[data-shelf="favourite"]::before {
+    content: '⭐';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    z-index: 10;
+}
+
+.shelf[data-shelf="read"]::before {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    z-index: 10;
+    color: #4CAF50;
+    font-weight: bold;
+}
+
+.shelf[data-shelf="to-read"]::before {
+    content: '📖';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    z-index: 10;
+}
+
+@keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.shelf-label {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 15px;
+    text-transform: capitalize;
+}
+
+.shelf-structure {
+    position: relative;
+    height: 200px;
+    background: #f5f5f5;
+    border-radius: 10px;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-height: 200px;
+    max-height: 200px;
+    box-sizing: border-box;
+}
+
+/* Shelf 3D Effect - Front View */
+.shelf-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 15px;
+    background: linear-gradient(to bottom, #d4a574 0%, #c49464 100%);
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+.shelf-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 15px;
+    background: linear-gradient(to top, #d4a574 0%, #c49464 100%);
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+.shelf-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 15px;
+    background: linear-gradient(to right, #c49464 0%, #b88454 100%);
+    border-radius: 10px 0 0 10px;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+.shelf-right {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 15px;
+    background: linear-gradient(to left, #c49464 0%, #b88454 100%);
+    border-radius: 0 10px 10px 0;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+.books-container {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 20px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+    z-index: 1;
+    box-sizing: border-box;
+}
+
+/* Book Styles */
+.book {
+    position: relative;
+    cursor: grab;
+    transition: transform 0.2s ease, z-index 0.2s ease;
+    flex-shrink: 0;
+}
+
+.book:active {
+    cursor: grabbing;
+}
+
+.book:hover {
+    transform: translateY(-10px) scale(1.05);
+    z-index: 100;
+}
+
+.book.dragging {
+    opacity: 0.7;
+    z-index: 1000;
+    transform: rotate(5deg) scale(1.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.book.grabbing {
+    animation: grabAnimation 0.3s ease;
+}
+
+@keyframes grabAnimation {
+    0% {
+        transform: scale(1) rotate(0deg);
+    }
+    50% {
+        transform: scale(1.15) rotate(8deg);
+    }
+    100% {
+        transform: scale(1.1) rotate(5deg);
+    }
+}
+
+/* 3D Book Effect */
+.book-spine {
+    position: relative;
+    width: 50px;
+    height: 140px;
+    background: linear-gradient(to right, 
+        var(--book-color) 0%, 
+        color-mix(in srgb, var(--book-color) 90%, black) 100%);
+    border-radius: 3px 0 0 3px;
+    box-shadow: 
+        0 0 10px rgba(0, 0, 0, 0.3),
+        inset -5px 0 10px rgba(0, 0, 0, 0.2),
+        2px 0 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 5px;
+    transform-style: preserve-3d;
+}
+
+.book-spine::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px 0 0 3px;
+}
+
+.book-spine::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.book-title {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    transform: rotate(180deg);
+}
+
+.book-type {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+/* Different book sizes */
+.book.size-small {
+    --book-width: 40px;
+    --book-height: 120px;
+}
+
+.book.size-medium {
+    --book-width: 50px;
+    --book-height: 140px;
+}
+
+.book.size-large {
+    --book-width: 60px;
+    --book-height: 160px;
+}
+
+.book.size-small .book-spine {
+    width: 40px;
+    height: 120px;
+}
+
+.book.size-medium .book-spine {
+    width: 50px;
+    height: 140px;
+}
+
+.book.size-large .book-spine {
+    width: 60px;
+    height: 160px;
+}
+
+/* Book type indicators */
+.book[data-type="book"] .book-type::before {
+    content: "📖";
+}
+
+.book[data-type="website"] .book-type::before {
+    content: "🌐";
+}
+
+.book[data-type="game"] .book-type::before {
+    content: "🎮";
+}
+
+.book[data-type="movie"] .book-type::before {
+    content: "🎬";
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideDown 0.3s ease;
+}
+
+.item-details-modal {
+    max-width: 900px;
+    padding: 40px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.item-details-container {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.cover-not-found {
+    text-align: center;
+    padding: 20px;
+    background: #f5f5f5;
+    border-radius: 10px;
+    margin-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cover-not-found p {
+    margin-bottom: 10px;
+    color: #666;
+}
+
+.cover-selection-options {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.item-cover-section {
+    flex: 0 0 350px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.item-cover-section > div {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+#readingTrackerBtn,
+#gameTrackerBtn {
+    width: 100%;
+    max-width: 350px;
+    margin-top: 10px;
+}
+
+.item-cover-image {
+    width: 100%;
+    min-width: 250px;
+    max-width: 350px;
+    min-height: 350px;
+    max-height: 500px;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: #f5f5f5;
+    display: none;
+    margin-bottom: 10px;
+}
+
+.item-cover-image.loaded {
+    display: block;
+}
+
+.loading-spinner {
+    width: 100%;
+    min-width: 250px;
+    max-width: 350px;
+    min-height: 350px;
+    max-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    border-radius: 10px;
+    color: #666;
+    font-size: 18px;
+    box-sizing: border-box;
+}
+
+.item-info-section {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-info-section h2 {
+    margin-bottom: 20px;
+    color: #333;
+    font-size: 2em;
+}
+
+.item-rating {
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.star-rating {
+    display: flex;
+    gap: 5px;
+}
+
+.star {
+    font-size: 32px;
+    color: #ddd;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    display: inline-block;
+}
+
+.star:hover {
+    color: #ffd700;
+    transform: scale(1.1);
+}
+
+.star.active {
+    color: #ffd700 !important;
+}
+
+.star.active ~ .star {
+    color: #ddd;
+}
+
+.item-statistics {
+    margin-bottom: 25px;
+}
+
+.stat-item {
+    margin-bottom: 12px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.stat-label {
+    font-weight: 600;
+    color: #555;
+    margin-right: 8px;
+}
+
+.stat-value {
+    color: #333;
+}
+
+.info-section {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.info-section:last-child {
+    border-bottom: none;
+}
+
+.info-section h3 {
+    color: #667eea;
+    font-size: 1.2em;
+    margin-bottom: 10px;
+}
+
+.info-section ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.info-section li {
+    padding: 8px 0;
+    padding-left: 25px;
+    position: relative;
+    line-height: 1.6;
+}
+
+.info-section li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #667eea;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+#itemUrlLink:hover {
+    background: #e0e0e0;
+    text-decoration: underline;
+}
+
+.reading-tracker {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    border: 2px solid #667eea;
+}
+
+.reading-tracker h3 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.tracker-controls .form-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.tracker-controls input[type="number"] {
+    flex: 1;
+    max-width: 150px;
+}
+
+.btn-small {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+.progress-info {
+    margin: 15px 0;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.reading-session {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #ddd;
+}
+
+#readingTime {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #667eea;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 20px;
+}
+
+.close:hover {
+    color: #000;
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.form-group input[type="color"] {
+    height: 50px;
+    cursor: pointer;
+}
+
+/* Drag over effect */
+.books-container.drag-over {
+    background-color: rgba(102, 126, 234, 0.1);
+    border: 2px dashed #667eea;
+}
+
+/* Scrollbar styling */
+.shelf-structure::-webkit-scrollbar {
+    height: 8px;
+}
+
+.shelf-structure::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.shelf-structure::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.shelf-structure::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Book cover images are only shown in the details modal, not on shelves */
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    .library {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 1fr);
+    }
+    
+    .library-section {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, 1fr);
+    }
+    
+    .aisle {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    header h1 {
+        font-size: 2em;
+    }
+
+    .controls {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .book-spine {
+        width: 45px;
+        height: 130px;
+    }
+
+    .book-title {
+        font-size: 10px;
+    }
+
+    .item-details-container {
+        flex-direction: column;
+    }
+
+    .item-cover-section {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+}
+
